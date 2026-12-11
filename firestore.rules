@@ -10,6 +10,8 @@ service cloud.firestore {
     match /materials/{id} { allow read: if signedIn(); allow create, update, delete: if admin(); }
     match /exams/{id} { allow read: if signedIn(); allow create, update, delete: if admin(); }
     match /results/{id} { allow create: if signedIn() && request.resource.data.userId == request.auth.uid; allow read: if admin() || (signedIn() && resource.data.userId == request.auth.uid); }
-    match /leaderboard/{id} { allow read: if signedIn(); allow write: if admin(); }
+    match /leaderboard/{id} { allow read: if true; allow write: if admin(); }
+    match /subscriptionRequests/{id} { allow create: if signedIn() && request.resource.data.studentId == request.auth.uid; allow read: if admin() || (signedIn() && resource.data.studentId == request.auth.uid); allow update: if admin(); }
+    match /subscriptionInvoices/{id} { allow read: if admin() || (signedIn() && resource.data.studentId == request.auth.uid); allow create, update: if admin(); }
   }
 }
