@@ -2,7 +2,7 @@ import { addDoc, collection, doc, getDocs, orderBy, query, setDoc, limit, type D
 import { db, firebaseEnabled } from './firebase';
 
 export type MaterialInput = { name: string; description: string; videoUrl: string; pdfUrl: string; lessons: number };
-export type ExamInput = { title: string; subject: string; durationMinutes: number; questions: number; maxScore: number };
+export type ExamInput = { title: string; subject: string; durationMinutes: number; questions: number; maxScore: number; items?: Array<{ text: string; type: 'single' | 'multiple'; options: string[]; correct: number[] }> };
 export type LeaderboardEntry = { id: string; name: string; avatar?: string; progress: number; score: number; streak: number };
 
 export async function saveStudentProgress(uid: string, progress: number) {
