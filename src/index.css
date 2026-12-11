@@ -2,3 +2,5 @@
 @tailwind components;
 @tailwind utilities;
 :root{font-family:Cairo,Arial,sans-serif;color:#123548;background:#f7fbfb;font-synthesis:none;text-rendering:optimizeLegibility}*{box-sizing:border-box}body{margin:0;min-width:320px}button,input{font:inherit}.scrollbar-hide::-webkit-scrollbar{display:none}.scrollbar-hide{scrollbar-width:none}.glass{background:rgba(255,255,255,.85);backdrop-filter:blur(12px)}
+
+.dark body{background:#102b35;color:#e6f4f2}.dark .bg-white{background-color:#173f4a!important}.dark .bg-\[\#f7fbfb\]{background-color:#102b35!important}.dark .text-ink,.dark .text-deep{color:#e6f4f2}.dark .text-slate-500{color:#a8c1c4}.dark .border-\[\#e4eef0\],.dark .border-\[\#dcefee\]{border-color:#2d5960}.dark .glass{background:rgba(16,43,53,.88)}
