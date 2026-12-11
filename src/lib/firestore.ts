@@ -1,7 +1,7 @@
 import { addDoc, collection, doc, getDocs, orderBy, query, setDoc, limit, type DocumentData } from 'firebase/firestore';
 import { db, firebaseEnabled } from './firebase';
 
-export type MaterialInput = { name: string; description: string; videoUrl: string; pdfUrl: string; imageUrl: string; lessons: number };
+export type MaterialInput = { name: string; description: string; videoUrl: string; pdfUrl: string; imageUrl: string; lessons: number; free: boolean; price: number; currency: 'SDG' | 'USD' };
 export type ExamInput = { title: string; subject: string; durationMinutes: number; questions: number; maxScore: number; items?: Array<{ text: string; type: 'single' | 'multiple'; options: string[]; correct: number[] }> };
 export type LeaderboardEntry = { id: string; name: string; avatar?: string; progress: number; score: number; streak: number };
 
