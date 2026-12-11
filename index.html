@@ -1,1 +1,73 @@
-Df
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#087f8c" />
+  <meta name="description" content="كنوز طب — منصتك الذكية لإتقان الطب البشري" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icons/file_00000000b41c82109de7acb1d59ebf31.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>كنوز طب | تعلم، تدرب، حقق حلمك</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-lockup">
+        <img class="brand-logo" src="icons/file_00000000b41c82109de7acb1d59ebf31.png" alt="شعار كنوز طب" />
+        <div><strong>كنوز طب</strong><span>منصتك الطبية الذكية</span></div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="notificationBtn" aria-label="الإشعارات"><span class="bell-dot"></span>♧</button>
+        <button class="profile-chip" id="profileBtn"><span class="avatar">أ</span><span class="profile-name">أحمد محمد</span><span class="chevron">⌄</span></button>
+      </div>
+    </header>
+
+    <main id="mainContent">
+      <section class="welcome-section page-section" data-view="home">
+        <div class="welcome-copy">
+          <span class="eyebrow">الأحد، ١٤ سبتمبر ٢٠٢٥</span>
+          <h1>أهلاً بك في <span>كنوز طب</span>، أحمد</h1>
+          <p>خطوة واحدة اليوم تقرّبك من حلمك. واصل رحلتك في الطب البشري.</p>
+          <button class="primary-btn" data-action="continue">استكمل رحلتك <span>←</span></button>
+        </div>
+        <div class="welcome-art"><div class="art-glow"></div><div class="art-card"><span>نسبة إنجازك</span><strong>65%</strong><div class="progress-track"><i style="width:65%"></i></div><small>أنت على الطريق الصحيح</small></div><div class="art-cross">✚</div></div>
+      </section>
+
+      <section class="stats-grid page-section" data-view="home">
+        <div class="stat-card"><div class="stat-icon teal">◫</div><div><small>المواد المكتملة</small><strong>12 <em>/ 24</em></strong></div></div>
+        <div class="stat-card"><div class="stat-icon gold">★</div><div><small>متوسط الاختبارات</small><strong>86% <em>ممتاز</em></strong></div></div>
+        <div class="stat-card"><div class="stat-icon coral">⌁</div><div><small>أيام المذاكرة المتتالية</small><strong>7 <em>أيام</em></strong></div></div>
+      </section>
+
+      <section class="section-block page-section" data-view="home">
+        <div class="section-heading"><div><span class="section-kicker">تابع من حيث توقفت</span><h2>رحلتك الحالية</h2></div><button class="text-btn" data-nav="courses">عرض كل المواد ←</button></div>
+        <div class="continue-card"><div class="subject-thumb anatomy"><span>ANATOMY</span><b>التشريح</b></div><div class="continue-info"><div class="tag">المحاضرة ٨ من ١٢</div><h3>الجهاز العضلي الهيكلي</h3><p>المحاضرة التالية: عضلات الطرف العلوي</p><div class="progress-line"><span style="width:72%"></span></div><small>٧٢٪ مكتمل</small></div><button class="round-play" data-action="continue">▶</button></div>
+      </section>
+
+      <section class="section-block page-section" data-view="home">
+        <div class="section-heading"><div><span class="section-kicker">اكتشف وتعلم</span><h2>المواد الدراسية</h2></div><button class="text-btn" data-nav="courses">كل المواد ←</button></div>
+        <div class="subject-grid" id="homeSubjects"></div>
+      </section>
+
+      <section class="section-block page-section" data-view="home">
+        <div class="section-heading"><div><span class="section-kicker">اختبر معلوماتك</span><h2>اختبار سريع</h2></div><span class="question-count">١٠ أسئلة • ٥ دقائق</span></div>
+        <div class="quiz-banner"><div><span class="quiz-label">تحدي اليوم</span><h3>ما هو أكبر عضو في جسم الإنسان؟</h3><p>اختبر معلوماتك الطبية واحصل على نقاط إضافية.</p><button class="secondary-btn" data-action="quiz">ابدأ الاختبار <span>←</span></button></div><div class="quiz-visual"><span>؟</span><i>✦</i><b>+50</b></div></div>
+      </section>
+
+      <section class="page-section hidden-view" data-view="courses"><div class="section-heading page-heading"><div><span class="section-kicker">مكتبة كنوز طب</span><h2>كل المواد الدراسية</h2></div><div class="search-box"><span>⌕</span><input id="courseSearch" placeholder="ابحث عن مادة..." /></div></div><div class="filter-row" id="filterRow"></div><div class="course-list" id="courseList"></div></section>
+      <section class="page-section hidden-view" data-view="quizzes"><div class="section-heading page-heading"><div><span class="section-kicker">تدرب بذكاء</span><h2>الاختبارات والتحديات</h2></div></div><div class="quiz-grid" id="quizGrid"></div></section>
+      <section class="page-section hidden-view" data-view="profile"><div class="profile-hero"><img class="profile-large-logo" src="icons/file_00000000b41c82109de7acb1d59ebf31.png" alt="كنوز طب"/><div><span class="section-kicker">ملف الطالب</span><h2>أحمد محمد علي</h2><p>طالب طب • السنة الأولى</p></div><button class="secondary-btn">تعديل الملف</button></div><div class="profile-panels"><div class="panel"><h3>إنجازاتي</h3><div class="achievement"><b>🏆</b><span><strong>المثابر</strong><small>ذاكرت ٧ أيام متتالية</small></span></div><div class="achievement"><b>⚡</b><span><strong>سريع التعلم</strong><small>أكملت أول ١٠ محاضرات</small></span></div></div><div class="panel"><h3>إحصائيات التعلم</h3><div class="metric"><span>وقت المذاكرة هذا الأسبوع</span><b>٨س ٣٠د</b></div><div class="metric"><span>الأسئلة المجابة</span><b>١٤٨</b></div><div class="metric"><span>الترتيب بين زملائك</span><b>#٢٤</b></div></div></div></section>
+    </main>
+
+    <nav class="bottom-nav"><button class="nav-item active" data-nav="home"><span>⌂</span><small>الرئيسية</small></button><button class="nav-item" data-nav="courses"><span>▤</span><small>المواد</small></button><button class="nav-item center-nav" data-action="quiz"><span>✦</span><small>اختبرني</small></button><button class="nav-item" data-nav="quizzes"><span>▣</span><small>اختباراتي</small></button><button class="nav-item" data-nav="profile"><span>♙</span><small>حسابي</small></button></nav>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="modal-backdrop hidden" id="modal"><div class="modal-card"><button class="modal-close" id="modalClose">×</button><div id="modalBody"></div></div></div>
+  <script src="app.js"></script>
+</body>
+</html>
