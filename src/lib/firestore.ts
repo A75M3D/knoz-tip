@@ -1,4 +1,4 @@
-import { addDoc, collection, deleteDoc, doc, getDocs, orderBy, query, setDoc, updateDoc, limit, type DocumentData } from 'firebase/firestore';
+import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, orderBy, query, setDoc, updateDoc, limit, type DocumentData } from 'firebase/firestore';
 import { db, firebaseEnabled, storage } from './firebase';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import type { Subject } from './data';
@@ -9,6 +9,7 @@ export type CourseAdminRecord = CourseAdminInput & { id: string; videos: Array<{
 export type ExamInput = { title: string; subject: string; durationMinutes: number; questions: number; maxScore: number; items?: Array<{ text: string; type: 'single' | 'multiple'; options: string[]; correct: number[] }> };
 export type LeaderboardEntry = { id: string; name: string; avatar?: string; progress: number; score: number; streak: number };
 export type LevelLeader = { id: string; name: string; academicLevel: number; percentage: number; avatar?: string };
+export type StudentRecord = { id: string; name: string; email: string; academicLevel: number; progress: number; updatedAt?: string };
 
 export async function updateStudentAcademicLevel(uid: string, academicLevel: number) {
   if (!db || !firebaseEnabled) return false;
@@ -20,6 +21,22 @@ export async function saveStudentProgress(uid: string, progress: number) {
   await setDoc(doc(db, 'users', uid), { progress: Number(progress), updatedAt: new Date().toISOString() }, { merge: true });
   return true;
 }
+export async function getStudents(): Promise<StudentRecord[]> {
+  if (!db || !firebaseEnabled) return [];
+  const snapshot = await getDocs(collection(db, 'users'));
+  return snapshot.docs.map(item => { const data = item.data() as Record<string, any>; return { id: item.id, name: String(data.name || 'طالب'), email: String(data.email || ''), academicLevel: Number(data.academicLevel || 1), progress: Number(data.progress || 0), updatedAt: data.updatedAt }; }).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+}
+export async function activateStudentSubscription(uid: string, studentName: string, months: number, amount: number) {
+  if (!db || !firebaseEnabled) throw new Error('Firestore غير متاح حالياً.');
+  const startsAt = new Date(); const endsAt = new Date(startsAt); endsAt.setMonth(endsAt.getMonth() + Number(months));
+  const invoiceNumber = `KNOZ-${startsAt.toISOString().slice(0,10).replace(/-/g,'')}-${Math.floor(1000 + Math.random() * 9000)}`;
+  const subscription = { userId: uid, studentName, planMonths: Number(months), amount: Number(amount), currency: 'SDG', startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString(), status: 'active', invoiceNumber, updatedAt: startsAt.toISOString() };
+  await setDoc(doc(db, 'subscriptions', uid), subscription, { merge: true });
+  await setDoc(doc(db, 'invoices', invoiceNumber), { ...subscription, issuedAt: startsAt.toISOString(), status: 'paid' }, { merge: true });
+  return subscription;
+}
+export async function getStudentSubscription(uid: string) { if (!db || !firebaseEnabled) return null; const snapshot = await getDoc(doc(db, 'subscriptions', uid)); return snapshot.exists() ? snapshot.data() : null; }
+
 export async function createMaterial(input: MaterialInput) {
   if (!db || !firebaseEnabled) return false;
   await addDoc(collection(db, 'materials'), { ...input, lessons: Number(input.lessons), createdAt: new Date().toISOString(), published: true });
