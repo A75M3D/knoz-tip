@@ -1,5 +1,6 @@
 import { addDoc, collection, doc, getDocs, orderBy, query, setDoc, limit, type DocumentData } from 'firebase/firestore';
 import { db, firebaseEnabled } from './firebase';
+import type { Subject } from './data';
 
 export type MaterialInput = { name: string; description: string; videoUrl: string; pdfUrl: string; imageUrl: string; lessons: number; free: boolean; price: number; currency: 'SDG' | 'USD' };
 export type ExamInput = { title: string; subject: string; durationMinutes: number; questions: number; maxScore: number; items?: Array<{ text: string; type: 'single' | 'multiple'; options: string[]; correct: number[] }> };
@@ -14,6 +15,22 @@ export async function createMaterial(input: MaterialInput) {
   if (!db || !firebaseEnabled) return false;
   await addDoc(collection(db, 'materials'), { ...input, lessons: Number(input.lessons), createdAt: new Date().toISOString(), published: true });
   return true;
+}
+export async function getCourses(): Promise<Subject[]> {
+  if (!db || !firebaseEnabled) return [];
+  const snapshot = await getDocs(query(collection(db, 'courses'), orderBy('sortOrder', 'asc')));
+  return snapshot.docs.map((item) => {
+    const data = item.data() as Record<string, any>;
+    const videos = Array.isArray(data.videos) ? data.videos : [];
+    const pdfs = Array.isArray(data.pdfs) ? data.pdfs : [];
+    return {
+      id: String(data.courseId || item.id), name: String(data.title || 'كورس طبي'), en: String(data.titleEn || ''),
+      lessons: Number(data.totalVideos || videos.length || 0), progress: 0, theme: 'from-teal-600 to-sky-900', icon: '✚',
+      free: Boolean(data.isFree), imageUrl: data.imageUrl || undefined,
+      lectures: videos.map((video: any, index: number) => ({ title: String(video.title || `المحاضرة ${index + 1}`), duration: String(video.duration || '--:--') })),
+      pdfs: pdfs.map((pdf: any) => ({ title: String(pdf.title || 'ملف PDF'), url: String(pdf.fileUrl || ''), meta: 'PDF • مادة تعليمية' })),
+    };
+  }).filter((course) => course.lessons > 0 || Boolean(course.pdfs?.length));
 }
 export async function createExam(input: ExamInput) {
   if (!db || !firebaseEnabled) return false;
