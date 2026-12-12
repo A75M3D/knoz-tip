@@ -9,6 +9,7 @@ const updateSW = registerSW({
   onNeedRefresh() { window.dispatchEvent(new Event('knooz:pwa-update')); },
   onRegisteredSW(_swUrl, registration) {
     if (!registration) return;
+    if (registration.waiting) window.dispatchEvent(new Event('knooz:pwa-update'));
     window.setInterval(async () => {
       try {
         await registration.update();
