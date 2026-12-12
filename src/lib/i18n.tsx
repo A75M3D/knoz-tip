@@ -7,7 +7,7 @@ const translations: Record<string, string> = {
 
 type ContextValue = { language: Language; setLanguage: (language: Language) => void; t: (text: string) => string };
 const LanguageContext = createContext<ContextValue | null>(null);
-const detectLanguage = (): Language => { const saved = localStorage.getItem('knooz-language'); if (saved === 'ar' || saved === 'en') return saved; return navigator.language.toLowerCase().startsWith('ar') ? 'ar' : 'en'; };
+const detectLanguage = (): Language => { const saved = localStorage.getItem('knooz-language'); return saved === 'en' ? 'en' : 'ar'; };
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>(detectLanguage);
