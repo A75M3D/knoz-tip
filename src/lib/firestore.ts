@@ -5,6 +5,7 @@ import type { Subject } from './data';
 export type MaterialInput = { name: string; description: string; videoUrl: string; pdfUrl: string; imageUrl: string; lessons: number; free: boolean; price: number; currency: 'SDG' | 'USD' };
 export type ExamInput = { title: string; subject: string; durationMinutes: number; questions: number; maxScore: number; items?: Array<{ text: string; type: 'single' | 'multiple'; options: string[]; correct: number[] }> };
 export type LeaderboardEntry = { id: string; name: string; avatar?: string; progress: number; score: number; streak: number };
+export type LevelLeader = { id: string; name: string; academicLevel: number; percentage: number; avatar?: string };
 
 export async function saveStudentProgress(uid: string, progress: number) {
   if (!db || !firebaseEnabled) return false;
@@ -41,6 +42,20 @@ export async function getLeaderboard(): Promise<LeaderboardEntry[]> {
   if (!db || !firebaseEnabled) return [];
   const snapshot = await getDocs(query(collection(db, 'leaderboard'), orderBy('progress', 'desc'), limit(10)));
   return snapshot.docs.map((item) => ({ id: item.id, ...(item.data() as Omit<LeaderboardEntry, 'id'>) }));
+}
+export async function getLevelLeaders(): Promise<LevelLeader[]> {
+  if (!db || !firebaseEnabled) return [];
+  const snapshot = await getDocs(collection(db, 'leaderboard'));
+  const best = new Map<number, LevelLeader>();
+  snapshot.docs.forEach((item) => {
+    const data = item.data() as Record<string, any>;
+    const level = Number(data.academicLevel ?? data.level ?? 0);
+    const percentage = Number(data.percentage ?? data.generalPercentage ?? data.score ?? data.progress ?? 0);
+    if (level < 1 || level > 6 || !data.name || percentage < 0) return;
+    const candidate: LevelLeader = { id: item.id, name: String(data.name), academicLevel: level, percentage: Math.min(100, percentage), avatar: data.avatar || data.avatarUrl || data.photoUrl || undefined };
+    if (!best.has(level) || candidate.percentage > best.get(level)!.percentage) best.set(level, candidate);
+  });
+  return Array.from(best.values()).sort((a, b) => a.academicLevel - b.academicLevel);
 }
 export function average(values: number[]) { return values.length ? Math.round(values.reduce((sum, value) => sum + value, 0) / values.length) : 0; }
 export function highest(values: number[]) { return values.length ? Math.max(...values) : 0; }
