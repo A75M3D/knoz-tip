@@ -63,10 +63,10 @@ export async function getCourses(): Promise<Subject[]> {
     const videos = Array.isArray(data.videos) ? data.videos : [];
     const pdfs = Array.isArray(data.pdfs) ? data.pdfs : [];
     return {
-      id: String(data.courseId || item.id), name: String(data.title || 'كورس طبي'), en: String(data.titleEn || ''),
+      id: String(data.courseId || item.id), videoUrl: String(data.videoUrl || videos[0]?.url || ''), name: String(data.title || 'كورس طبي'), en: String(data.titleEn || ''),
       lessons: Number(data.totalVideos || videos.length || 0), progress: 0, theme: 'from-teal-600 to-sky-900', icon: '✚',
       free: Boolean(data.isFree), academicLevel: Number(data.academicLevel || 0), imageUrl: data.imageUrl || undefined,
-      lectures: videos.map((video: any, index: number) => ({ title: String(video.title || `المحاضرة ${index + 1}`), duration: String(video.duration || '--:--') })),
+      lectures: videos.map((video: any, index: number) => ({ url: String(video.url || data.videoUrl || ''), title: String(video.title || `المحاضرة ${index + 1}`), duration: String(video.duration || '--:--') })),
       pdfs: pdfs.map((pdf: any) => ({ title: String(pdf.title || 'ملف PDF'), url: String(pdf.fileUrl || ''), meta: 'PDF • مادة تعليمية' })),
     };
   }).filter((course) => course.lessons > 0 || Boolean(course.pdfs?.length));
