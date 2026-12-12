@@ -1,6 +1,6 @@
 export type CoursePdf = { title: string; url: string; meta: string };
 export type CourseLecture = { title: string; duration: string };
-export type Subject = { id: string; name: string; en: string; lessons: number; progress: number; free?: boolean; price?: number; currency?: 'SDG' | 'USD'; theme: string; icon: string; pdfUrl?: string; imageUrl?: string; lectures?: CourseLecture[]; pdfs?: CoursePdf[] };
+export type Subject = { id: string; name: string; en: string; lessons: number; progress: number; free?: boolean; price?: number; currency?: 'SDG' | 'USD'; theme: string; icon: string; pdfUrl?: string; imageUrl?: string; academicLevel?: number; lectures?: CourseLecture[]; pdfs?: CoursePdf[] };
 export type Quiz = { title: string; subject: string; questions: number; difficulty: string; score: string };
 const anatomyLectures: CourseLecture[] = ['مقدمة في التشريح والوضع التشريحي','العظام والمفاصل الرئيسية','عضلات الطرف العلوي','عضلات الطرف السفلي','الجهاز العصبي المركزي','القلب والأوعية الدموية','الجهاز التنفسي','الجهاز الهضمي','الجهاز البولي','الجهاز التناسلي','المراجعة الشاملة','الاستعداد للامتحان'].map((title, i) => ({ title, duration: `${3 + (i % 4)}:${i % 2 ? '16' : '23'}` }));
 const physioLectures: CourseLecture[] = ['الاتزان الداخلي','أساسيات الجهاز العصبي','فسيولوجيا العضلات','القلب والدورة الدموية','ضغط الدم والنتاج القلبي','الجهاز التنفسي وتبادل الغازات','وظائف الكلى','الجهاز الهضمي','الغدد الصماء','التكامل الوظيفي'].map((title, i) => ({ title, duration: `${4 + (i % 3)}:${i % 2 ? '08' : '34'}` }));
