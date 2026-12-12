@@ -1,8 +1,11 @@
-import { addDoc, collection, doc, getDocs, orderBy, query, setDoc, limit, type DocumentData } from 'firebase/firestore';
-import { db, firebaseEnabled } from './firebase';
+import { addDoc, collection, deleteDoc, doc, getDocs, orderBy, query, setDoc, updateDoc, limit, type DocumentData } from 'firebase/firestore';
+import { db, firebaseEnabled, storage } from './firebase';
+import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import type { Subject } from './data';
 
 export type MaterialInput = { name: string; description: string; videoUrl: string; pdfUrl: string; imageUrl: string; lessons: number };
+export type CourseAdminInput = { title: string; titleEn: string; courseId: string; description: string; videoUrl: string; pdfUrl: string; imageUrl: string; totalVideos: number; sortOrder: number };
+export type CourseAdminRecord = CourseAdminInput & { id: string; videos: Array<{ title?: string; duration?: string; url?: string }>; pdfs: Array<{ title?: string; fileUrl?: string }>; isFree?: boolean; createdAt?: string; updatedAt?: string };
 export type ExamInput = { title: string; subject: string; durationMinutes: number; questions: number; maxScore: number; items?: Array<{ text: string; type: 'single' | 'multiple'; options: string[]; correct: number[] }> };
 export type LeaderboardEntry = { id: string; name: string; avatar?: string; progress: number; score: number; streak: number };
 export type LevelLeader = { id: string; name: string; academicLevel: number; percentage: number; avatar?: string };
@@ -15,6 +18,41 @@ export async function saveStudentProgress(uid: string, progress: number) {
 export async function createMaterial(input: MaterialInput) {
   if (!db || !firebaseEnabled) return false;
   await addDoc(collection(db, 'materials'), { ...input, lessons: Number(input.lessons), createdAt: new Date().toISOString(), published: true });
+  return true;
+}
+export async function uploadCourseAsset(courseId: string, file: File, folder: 'covers' | 'pdfs') {
+  if (!storage || !firebaseEnabled) throw new Error('Firebase Storage غير متاح حالياً.');
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
+  const fileRef = ref(storage, `courses/${courseId}/${folder}/${Date.now()}-${safeName}`);
+  const result = await uploadBytes(fileRef, file, { contentType: file.type });
+  return getDownloadURL(result.ref);
+}
+export async function getAdminCourses(): Promise<CourseAdminRecord[]> {
+  if (!db || !firebaseEnabled) return [];
+  const snapshot = await getDocs(collection(db, 'courses'));
+  return snapshot.docs.map(item => {
+    const data = item.data() as Record<string, any>;
+    return { id: item.id, title: String(data.title || 'كورس طبي'), titleEn: String(data.titleEn || ''), courseId: String(data.courseId || item.id), description: String(data.description || ''), videoUrl: String(data.videos?.[0]?.url || data.videoUrl || ''), pdfUrl: String(data.pdfs?.[0]?.fileUrl || data.pdfUrl || ''), imageUrl: String(data.imageUrl || ''), totalVideos: Number(data.totalVideos || data.videos?.length || 0), sortOrder: Number(data.sortOrder || 0), videos: Array.isArray(data.videos) ? data.videos : [], pdfs: Array.isArray(data.pdfs) ? data.pdfs : [], isFree: Boolean(data.isFree), createdAt: data.createdAt, updatedAt: data.updatedAt };
+  }).sort((a, b) => a.sortOrder - b.sortOrder);
+}
+function courseDocument(input: CourseAdminInput) {
+  const videos = input.videoUrl ? [{ title: 'قائمة محاضرات الكورس', duration: '--:--', url: input.videoUrl }] : [];
+  const pdfs = input.pdfUrl ? [{ title: `ملخص ${input.title}`, fileUrl: input.pdfUrl }] : [];
+  return { courseId: input.courseId, title: input.title, titleEn: input.titleEn, description: input.description, imageUrl: input.imageUrl, totalVideos: Number(input.totalVideos), sortOrder: Number(input.sortOrder), videos, pdfs, isFree: false, published: true, isPublished: true, updatedAt: new Date().toISOString() };
+}
+export async function createCourse(input: CourseAdminInput) {
+  if (!db || !firebaseEnabled) throw new Error('Firestore غير متاح حالياً.');
+  await addDoc(collection(db, 'courses'), { ...courseDocument(input), createdAt: new Date().toISOString() });
+  return true;
+}
+export async function updateCourse(id: string, input: CourseAdminInput) {
+  if (!db || !firebaseEnabled) throw new Error('Firestore غير متاح حالياً.');
+  await updateDoc(doc(db, 'courses', id), courseDocument(input));
+  return true;
+}
+export async function deleteCourse(id: string) {
+  if (!db || !firebaseEnabled) throw new Error('Firestore غير متاح حالياً.');
+  await deleteDoc(doc(db, 'courses', id));
   return true;
 }
 export async function getCourses(): Promise<Subject[]> {
