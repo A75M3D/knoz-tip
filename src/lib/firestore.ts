@@ -10,6 +10,11 @@ export type ExamInput = { title: string; subject: string; durationMinutes: numbe
 export type LeaderboardEntry = { id: string; name: string; avatar?: string; progress: number; score: number; streak: number };
 export type LevelLeader = { id: string; name: string; academicLevel: number; percentage: number; avatar?: string };
 
+export async function updateStudentAcademicLevel(uid: string, academicLevel: number) {
+  if (!db || !firebaseEnabled) return false;
+  await setDoc(doc(db, 'users', uid), { academicLevel: Number(academicLevel), updatedAt: new Date().toISOString() }, { merge: true });
+  return true;
+}
 export async function saveStudentProgress(uid: string, progress: number) {
   if (!db || !firebaseEnabled) return false;
   await setDoc(doc(db, 'users', uid), { progress: Number(progress), updatedAt: new Date().toISOString() }, { merge: true });
