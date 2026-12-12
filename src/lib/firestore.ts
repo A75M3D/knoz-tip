@@ -32,7 +32,7 @@ export async function getAdminCourses(): Promise<CourseAdminRecord[]> {
   const snapshot = await getDocs(collection(db, 'courses'));
   return snapshot.docs.map(item => {
     const data = item.data() as Record<string, any>;
-    return { id: item.id, title: String(data.title || 'كورس طبي'), titleEn: String(data.titleEn || ''), courseId: String(data.courseId || item.id), description: String(data.description || ''), videoUrl: String(data.videos?.[0]?.url || data.videoUrl || ''), pdfUrl: String(data.pdfs?.[0]?.fileUrl || data.pdfUrl || ''), imageUrl: String(data.imageUrl || ''), totalVideos: Number(data.totalVideos || data.videos?.length || 0), sortOrder: Number(data.sortOrder || 0), isFree: Boolean(data.isFree), academicLevel: Number(data.academicLevel || 0), videos: Array.isArray(data.videos) ? data.videos : [], pdfs: Array.isArray(data.pdfs) ? data.pdfs : [], createdAt: data.createdAt, updatedAt: data.updatedAt };
+    return { id: item.id, title: String(data.title || 'كورس طبي'), titleEn: String(data.titleEn || ''), courseId: String(data.courseId || item.id), description: String(data.description || ''), videoUrl: String(data.videos?.[0]?.url || data.videoUrl || ''), pdfUrl: String(data.pdfs?.[0]?.fileUrl || data.pdfUrl || ''), imageUrl: String(data.imageUrl || ''), totalVideos: Number(data.totalVideos || data.videos?.length || 0), sortOrder: Number(data.sortOrder || 0), isFree: Boolean(data.isFree), academicLevel: Number(data.academicLevel || data.level || 1), videos: Array.isArray(data.videos) ? data.videos : [], pdfs: Array.isArray(data.pdfs) ? data.pdfs : [], createdAt: data.createdAt, updatedAt: data.updatedAt };
   }).sort((a, b) => a.sortOrder - b.sortOrder);
 }
 function courseDocument(input: CourseAdminInput) {
@@ -65,7 +65,7 @@ export async function getCourses(): Promise<Subject[]> {
     return {
       id: String(data.courseId || item.id), videoUrl: String(data.videoUrl || videos[0]?.url || ''), name: String(data.title || 'كورس طبي'), en: String(data.titleEn || ''),
       lessons: Number(data.totalVideos || videos.length || 0), progress: 0, theme: 'from-teal-600 to-sky-900', icon: '✚',
-      free: Boolean(data.isFree), academicLevel: Number(data.academicLevel || 0), imageUrl: data.imageUrl || undefined,
+      free: Boolean(data.isFree), academicLevel: Number(data.academicLevel || data.level || 1), imageUrl: data.imageUrl || undefined,
       lectures: videos.map((video: any, index: number) => ({ url: String(video.url || data.videoUrl || ''), title: String(video.title || `المحاضرة ${index + 1}`), duration: String(video.duration || '--:--') })),
       pdfs: pdfs.map((pdf: any) => ({ title: String(pdf.title || 'ملف PDF'), url: String(pdf.fileUrl || ''), meta: 'PDF • مادة تعليمية' })),
     };
